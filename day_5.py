@@ -81,6 +81,47 @@ def part_one() -> int:
 def part_two() -> int:
     data_raw = get_data(day=5, year=2026)
 
+    data_split = data_raw.split()
+    total = 0
+    seen_displays: set[str] = set()
+
+    # we need to create a list of operations combinations with at most three
+    ops_combs = [
+        combination
+        for length in range(1, len(data_split) + 1)
+        for combination in itertools.product(data_split, repeat=length)
+    ]
+
+    for comb in ops_combs:
+        display = "0"  # reset display for each combination
+        for item in comb:
+            item_stripped = item.strip("[]")
+            old_display = display
+            new_display = display
+            if len(item_stripped) == 1:
+                new_display = append(display, item_stripped)
+            else:
+                if item_stripped.startswith("*"):
+                    new_display = multiply(display, item_stripped[1:])
+                elif item_stripped.startswith("/"):
+                    new_display = divide(display, item_stripped[1:])
+                elif item_stripped[1] == "-":
+                    new_display = replace(display, item_stripped[0], item_stripped[3:])
+                elif item_stripped == "oct":
+                    new_display = to_oct(display)
+                elif item_stripped == "bksp":
+                    new_display = bksp(display)
+
+            if len(new_display) > 4:
+                new_display = old_display
+            display = new_display
+
+        if display not in seen_displays:
+            seen_displays.add(display)
+            total += int(display)
+
+    return total
+
 
 if __name__ == "__main__":
     print(f"First part answer: {part_one()}")
